@@ -1,0 +1,79 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "User account information, points, and streaks",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "points": { "type": "integer" },
+        "streak": { "type": "integer" },
+        "quizzesCompleted": { "type": "integer" },
+        "summarizedDocsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "points", "streak"]
+    },
+    "UserHistoryActivity": {
+      "title": "History Activity",
+      "description": "Historical timeline logging for subjects, chats, and quizzes",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "type": { "type": "string" },
+        "title": { "type": "string" },
+        "details": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "type", "title", "timestamp"]
+    },
+    "UserStudySummary": {
+      "title": "Study Summary",
+      "description": "A generated AI study passage summary with takeaways and concepts",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "rawText": { "type": "string" },
+        "summaryText": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "rawText", "summaryText", "createdAt"]
+    },
+    "NotificationPreferencesAndAlerts": {
+      "title": "Notification Preferences and Alerts",
+      "description": "Toggles and subscriber preferences for personalized alerts",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "optInNewContent": { "type": "boolean" },
+        "optInSyllabusUpdates": { "type": "boolean" },
+        "optInPersonalizedStreaks": { "type": "boolean" },
+        "emailNotifications": { "type": "boolean" }
+      },
+      "required": ["userId", "optInNewContent", "optInSyllabusUpdates", "optInPersonalizedStreaks"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Provides user points, streaks, and profile details"
+    },
+    "/users/{userId}/activities/{activityId}": {
+      "schema": "UserHistoryActivity",
+      "description": "Individual recent revision timeline event"
+    },
+    "/users/{userId}/summaries/{summaryId}": {
+      "schema": "UserStudySummary",
+      "description": "A customized study summary mapped and stored in Cloud Database"
+    },
+    "/users/{userId}/settings/notifications": {
+      "schema": "NotificationPreferencesAndAlerts",
+      "description": "Push settings toggles for notifications, reminders, and alerts"
+    }
+  }
+}

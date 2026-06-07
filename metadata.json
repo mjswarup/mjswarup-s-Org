@@ -1,0 +1,12 @@
+{
+  "name": "Remix: AI Study Agent Portal",
+  "description": "An AI Based Student Library System featuring Google Search Grounded tutoring, revision book summarization maps, multiple choice diagnostics with smart study cues, and cooperative code sandbox workshops.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

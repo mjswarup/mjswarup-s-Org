@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Based Student Library System</title>
+    <script>
+      // Gracefully silence and prevent browser toasts for benign Vite dev-server HMR WebSocket disconnects
+      (function() {
+        if (typeof window !== 'undefined') {
+          const silencer = (event) => {
+            const reason = event.reason || event;
+            const message = reason?.message || String(reason);
+            if (message && (
+              message.includes('WebSocket') || 
+              message.includes('websocket') || 
+              message.includes('connection closed') || 
+              message.includes('wss:') || 
+              message.includes('ws:')
+            )) {
+              if (event.preventDefault) event.preventDefault();
+              if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+              return true;
+            }
+          };
+          window.addEventListener('unhandledrejection', silencer, true);
+          window.addEventListener('error', silencer, true);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

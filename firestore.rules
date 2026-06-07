@@ -1,0 +1,97 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 1. Global safety net - default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+    
+    // Global primitives & guards
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    
+    function incoming() {
+      return request.resource.data;
+    }
+    
+    function existing() {
+      return resource.data;
+    }
+    
+    // Master Type & Schema validation helpers
+    function isValidUserProfile(data, userId) {
+      return data.uid == userId
+        && data.email is string
+        && data.email.size() <= 256
+        && data.points is int
+        && data.points >= 0
+        && data.streak is int
+        && data.streak >= 0
+        && (!data.keys().hasAny(['displayName']) || (data.displayName is string && data.displayName.size() <= 64))
+        && (!data.keys().hasAny(['quizzesCompleted']) || (data.quizzesCompleted is int && data.quizzesCompleted >= 0))
+        && (!data.keys().hasAny(['summarizedDocsCount']) || (data.summarizedDocsCount is int && data.summarizedDocsCount >= 0));
+    }
+    
+    function isValidHistoryActivity(data, userId) {
+      return data.userId == userId
+        && data.type is string
+        && data.type.size() <= 64
+        && data.title is string
+        && data.title.size() <= 300;
+    }
+    
+    function isValidStudySummary(data, userId) {
+      return data.userId == userId
+        && data.title is string
+        && data.title.size() <= 300
+        && data.summaryText is string
+        && data.summaryText.size() <= 20000;
+    }
+    
+    function isValidNotificationPreferences(data, userId) {
+      return data.userId == userId
+        && data.optInNewContent is bool
+        && data.optInSyllabusUpdates is bool
+        && data.optInPersonalizedStreaks is bool;
+    }
+
+    // Standard collections configuration
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUserProfile(incoming(), userId) && incoming().createdAt == request.time;
+      allow update: if isOwner(userId) && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().email == existing().email;
+      
+      // User individual revision logs
+      match /activities/{activityId} {
+        allow read, delete: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(activityId) && isValidHistoryActivity(incoming(), userId);
+        allow update: if isOwner(userId) && isValidHistoryActivity(incoming(), userId);
+      }
+      
+      // User customized study summaries
+      match /summaries/{summaryId} {
+        allow read, delete: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(summaryId) && isValidStudySummary(incoming(), userId);
+        allow update: if isOwner(userId) && isValidStudySummary(incoming(), userId);
+      }
+      
+      // Push notification preferences & custom alarms
+      match /settings/notifications {
+        allow read: if isOwner(userId);
+        allow create, write, update: if isOwner(userId) && isValidNotificationPreferences(incoming(), userId);
+      }
+    }
+  }
+}
